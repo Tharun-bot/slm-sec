@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+
+# Secrets
+.env
+
+# Big / generated stuff (never commit datasets or model weights)
+data/
+runs/
+logs/
+mlruns/
+*.safetensors
+*.bin
+*.gguf

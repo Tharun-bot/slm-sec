@@ -1,0 +1,101 @@
+# Registry of every external dataset we use.
+# kind:     how to resolve the files -> zenodo | huggingface | github | url
+# license_status: pending | cleared | rejected   (only "cleared" sources may enter training data)
+# sha256:   optional for kind=url. Leave empty on first download, then paste the value from
+#           data/raw/manifest.json here so every later download is verified against it.
+
+sources:
+  - name: cvefixes
+    enabled: true
+    kind: zenodo
+    record_id: "13118970"          # CVEfixes v1.0.8 (CVEs up to 23 July 2024)
+    extract: true
+    homepage: https://github.com/secureIT-project/CVEfixes
+    license: CC-BY-4.0 (data), MIT (collection code)
+    license_status: pending
+    citation: "Bhandari, Naseer, Moonen. CVEfixes. PROMISE 2021. doi:10.1145/3475960.3475985"
+    notes: "Very large. Zip is many GB and the extracted SQLite DB is tens of GB."
+
+  - name: bigvul
+    enabled: true
+    kind: huggingface
+    repo_id: bstee615/bigvul
+    revision: 4d8647a9b52fdd2ae42343c60fd6c7c48bbff25e
+    include_prefix: data/
+    extract: false
+    homepage: https://github.com/ZeoVan/MSR_20_Code_vulnerability_CSV_Dataset
+    mirror_note: "Unofficial Hugging Face mirror of the original Big-Vul CSV"
+    license: not stated by mirror; check original repository
+    license_status: pending
+    citation: "Fan, Li, Wang, Nguyen. A C/C++ Code Vulnerability Dataset with Code Changes and CVE Summaries. MSR 2020. doi:10.1145/3379597.3387501"
+
+  - name: diversevul
+    enabled: true
+    kind: huggingface
+    repo_id: bstee615/diversevul
+    revision: 3ed5dae8fdf3f6026f1e260f789656c4bb6d98e6
+    include_prefix: data/
+    extract: false
+    homepage: https://github.com/wagner-group/diversevul
+    mirror_note: "Unofficial Hugging Face mirror of the original DiverseVul JSON"
+    license: not stated by mirror; check original repository
+    license_status: pending
+    citation: "Chen, Ding, Alowain, Chen, Wagner. DiverseVul. RAID 2023."
+
+  - name: devign
+    enabled: true
+    kind: huggingface
+    repo_id: google/code_x_glue_cc_defect_detection
+    revision: 69bd48c03223c2104342acd9a807caf61ac3efb8
+    include_prefix: data/
+    extract: false
+    homepage: https://github.com/microsoft/CodeXGLUE
+    mirror_note: "Devign data as packaged in CodeXGLUE defect detection"
+    license: C-UDA
+    license_status: pending
+    citation: "Zhou, Liu, Siow, Du, Liu. Devign. NeurIPS 2019."
+
+  - name: juliet_java
+    enabled: true
+    kind: url
+    url: https://samate.nist.gov/SARD/downloads/test-suites/2017-10-01-juliet-test-suite-for-java-v1-3.zip
+    sha256: "d985f4177c2bcd7b03455a05c1c8f2e755f55c9eb250accd052f05f877347e60"
+    extract: true
+    homepage: https://samate.nist.gov/SARD/test-suites/111
+    license: NIST SARD terms; check site
+    license_status: pending
+    citation: "NIST SARD, Juliet Java 1.3"
+
+  - name: juliet_c
+    enabled: true
+    kind: url
+    url: https://samate.nist.gov/SARD/downloads/test-suites/2017-10-01-juliet-test-suite-for-c-cplusplus-v1-3.zip
+    sha256: "ada9d7e1c323d283446df3f55bdee0d00bda1fed786785fe98764d58688f38eb"
+    extract: true
+    homepage: https://samate.nist.gov/SARD/test-suites/112
+    license: NIST SARD terms; check site
+    license_status: pending
+    citation: "NIST SARD, Juliet C/C++ 1.3"
+
+  - name: owasp_benchmark
+    enabled: true
+    kind: github
+    repo: OWASP-Benchmark/BenchmarkJava
+    ref: master                    # resolved to an exact commit SHA at download time
+    extract: true
+    homepage: https://github.com/OWASP-Benchmark/BenchmarkJava
+    license: GPL-2.0
+    license_status: pending
+    citation: "OWASP Benchmark Project v1.2"
+
+  - name: cwe_catalog
+    enabled: true
+    kind: url
+    url: https://cwe.mitre.org/data/xml/cwec_latest.xml.zip
+    sha256: "bcda44c9abf61ff977f50c3c6649eea5a97a7b0626b0396c2c3ec4bfb973a3dc"
+    extract: true
+    homepage: https://cwe.mitre.org/data/downloads.html
+    license: MITRE CWE Terms of Use
+    license_status: pending
+    citation: "MITRE Common Weakness Enumeration"
+    notes: "Not training data. Used to validate CWE IDs and get names/descriptions."

@@ -1,0 +1,5 @@
+# install after requirements.txt:  pip install -r requirements-gpu.txt
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.14.1+cu126
+transformers==5.24.1
+accelerate==1.16.0

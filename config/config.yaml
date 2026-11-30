@@ -1,0 +1,29 @@
+project:
+  name: secslm
+  version: 0.1.0
+
+paths:
+  data_dir: data
+  raw_dir: data/raw
+  interim_dir: data/interim
+  releases_dir: data/releases
+  runs_dir: runs
+  reports_dir: reports
+  logs_dir: logs
+  interim_dir: data/interim
+  adapters_dir: data/interim/adapters
+
+logging:
+  level: INFO
+  file: logs/secslm.log
+
+environment:
+  min_python: "3.10"
+  min_free_disk_gb: 50
+  required_tools:
+    - git
+  optional_tools:
+    - semgrep
+    - codeql
+    - docker
+    - nvidia-smi

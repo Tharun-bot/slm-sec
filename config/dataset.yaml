@@ -1,0 +1,51 @@
+# Settings for building the dataset release (slice 3).
+version: "1.0"
+
+cleaning:
+  min_lines: 3          # shorter than this is not a meaningful function
+  max_lines: 500        # longer functions are dropped here; token limits come in slice 4
+  max_chars: 30000
+  # CWE ids we keep as labels must be real, non-deprecated weaknesses in the catalog
+  cwe_must_be_weakness: true
+
+dedup:
+  # when two records have identical code and the same label, keep the one from the
+  # earliest source in this list (after preferring records with more information)
+  source_priority: [bigvul, cvefixes, diversevul, devign, juliet_java, juliet_c, owasp_benchmark]
+
+neardup:
+  # near-identical functions (renamed variables, small edits) are GROUPED, not deleted,
+  # so they always end up in the same split
+  threshold: 0.85       # estimated Jaccard similarity of 5-token shingles
+  num_perm: 64          # MinHash size: more = more accurate, slower
+  shingle_size: 5
+  # only real-world sources: Juliet/OWASP share template boilerplate across unrelated test
+  # cases and already have exact test-case groups
+  sources: [bigvul, cvefixes, diversevul, devign]
+  # near-duplicate links may not grow a group beyond this many records (stops chaining)
+  max_group_size: 500
+
+split:
+  # percentages of GROUPS (not records) per split
+  train: 80
+  val: 10
+  seed: "secslm-v1"     # changing this reshuffles which groups land in which split
+
+sft:
+  release: v1.0-dev          # which dataset release to build training records from
+  output_version: v1.0-dev   # written to data/sft/<output_version>/
+  seed: 13
+  # rough size limit for the code in the prompt. ~3.5 characters per token for code,
+  # so 7000 chars is about 2000 tokens. The exact check with the real tokenizer is in slice 6.
+  max_code_chars: 7000
+  train:
+    # how many not-vulnerable samples per vulnerable sample, PER SOURCE
+    safe_per_vulnerable: 1.0
+    # cap vulnerable samples from very large synthetic sources so they don't dominate
+    max_vulnerable_per_source:
+      juliet_c: 12000
+      juliet_java: 6000
+    # use the fixed version of a vulnerable function as a not-vulnerable example
+    add_fixed_versions: true
+    # at most this share of a source's not-vulnerable samples may be fixed versions
+    max_fixed_share: 0.5

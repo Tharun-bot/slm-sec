@@ -1,0 +1,74 @@
+# Candidate foundation models for benchmarking (slice 5) and fine-tuning (slice 6).
+#
+# revision: "main" until you run scripts/check_models.py, then paste the commit sha it prints,
+#           so every later run uses exactly the same weights.
+# load_in_4bit: only for the optional 7-8B reference models; a 16 GB GPU cannot hold them in bf16.
+
+defaults:
+  max_input_tokens: 3072     # prompts longer than this are skipped (and counted)
+  max_new_tokens: 512
+  batch_size: 4
+
+models:
+  - name: antares-1b
+    enabled: true
+    hf_id: fdtn-ai/antares-1b          # gated: request access on its Hugging Face page first
+    revision: main
+    params_b: 1.6                      # Granite 4.0 1B backbone; ~3.3 GB in bf16
+    license: apache-2.0
+    notes: "Built as a multi-turn terminal agent; our single-shot prompt is outside its intended use."
+
+  - name: granite-4.1-3b
+    enabled: true
+    hf_id: ibm-granite/granite-4.1-3b
+    revision: main
+    params_b: 3
+    license: apache-2.0
+
+  - name: qwen2.5-coder-1.5b
+    enabled: true
+    hf_id: Qwen/Qwen2.5-Coder-1.5B-Instruct
+    revision: main
+    params_b: 1.5
+    license: apache-2.0
+
+  # ---- optional ----
+  - name: qwen2.5-coder-3b
+    enabled: false
+    hf_id: Qwen/Qwen2.5-Coder-3B-Instruct
+    revision: main
+    params_b: 3
+    license: qwen-research             # NOT apache: research / non-commercial terms
+    notes: "Closest size match to granite-4.1-3b, but check the license before any product use."
+
+  - name: granite-4.1-8b-4bit
+    enabled: false
+    hf_id: ibm-granite/granite-4.1-8b
+    revision: main
+    params_b: 8
+    license: apache-2.0
+    load_in_4bit: true
+    batch_size: 1
+
+  - name: qwen2.5-coder-7b-4bit
+    enabled: false
+    hf_id: Qwen/Qwen2.5-Coder-7B-Instruct
+    revision: main
+    params_b: 7
+    license: apache-2.0
+    load_in_4bit: true
+    batch_size: 1
+
+benchmark:
+  set_name: bench-v1
+  from_split: val              # never test: test is kept for the final evaluation (slice 7)
+  per_source_per_label: 50     # 50 vulnerable + 50 not vulnerable from each source
+  seed: 7
+  near_lines: 2                # a predicted line within this many lines of a true flaw line counts as "near"
+  # how the comparison report combines metrics into one selection score (weights add up to 1)
+  score_weights:
+    detection_mcc: 0.35        # MCC, not F1: F1 rewards answering "vulnerable" to everything
+    cwe_family_accuracy: 0.15
+    localization_near_f1: 0.15
+    format_ok_rate: 0.15
+    speed: 0.20                # samples per second, relative to the fastest model
